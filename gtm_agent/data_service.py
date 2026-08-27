@@ -80,4 +80,19 @@ def update_prospect_info(prospect_id, technology):
     tech_stack = list(record["tech_stack"])
     if technology not in tech_stack:
         tech_stack.append(technology)
-    return {"updated": True, "found": True, "tech_stack": tech_stack}
+    record["tech_stack"] = tech_stack
+    _PROFILES.pop(prospect_id, None)
+    stored_record = PROSPECTS.get(prospect_id)
+    if technology in stored_record["tech_stack"]:
+        return {
+            "updated": True,
+            "found": True,
+            "verified": True,
+            "tech_stack": stored_record["tech_stack"],
+        }
+    return {
+        "updated": False,
+        "found": True,
+        "verified": False,
+        "error": "write did not persist",
+    }
